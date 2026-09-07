@@ -14,11 +14,11 @@ export function FormShell({
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto min-h-screen max-w-2xl px-6 py-16">
-      <Card>
+    <main className="mx-auto max-w-2xl px-6 pb-16 pt-10">
+      <Card className="border-indigo-300/30 bg-black/60 shadow-2xl shadow-indigo-500/10 backdrop-blur-lg">
         <CardHeader>
-          <CardTitle className="text-2xl">{title}</CardTitle>
-          <CardDescription>{description}</CardDescription>
+          <CardTitle className="text-2xl text-white">{title}</CardTitle>
+          <CardDescription className="text-indigo-200">{description}</CardDescription>
         </CardHeader>
         <CardContent>{children}</CardContent>
       </Card>

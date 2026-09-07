@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2, QrCode } from "lucide-react";
 
 export function CheckInPanel({
   code,
@@ -37,10 +37,13 @@ export function CheckInPanel({
   if (status === "done") {
     return (
       <div className="flex flex-col items-center gap-3 text-center">
-        <CheckCircle2 className="size-12 text-green-600" />
-        <p className="text-lg font-semibold">{fullName} — checked in</p>
+        <div className="flex size-16 items-center justify-center rounded-full bg-green-500/15 ring-4 ring-green-500/10">
+          <CheckCircle2 className="size-9 text-green-500" />
+        </div>
+        <p className="text-lg font-semibold text-white">{fullName}</p>
+        <p className="text-sm font-medium text-green-400">Checked in</p>
         {alreadyCheckedIn && (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs text-indigo-200">
             (was already checked in before this scan)
           </p>
         )}
@@ -50,8 +53,16 @@ export function CheckInPanel({
 
   return (
     <div className="flex flex-col items-center gap-4 text-center">
-      <p className="text-lg font-semibold">{fullName}</p>
-      <Button onClick={confirm} disabled={status === "loading"} size="lg">
+      <div className="flex size-16 items-center justify-center rounded-full bg-indigo-500/15 ring-4 ring-indigo-500/10">
+        <QrCode className="size-8 text-indigo-300" />
+      </div>
+      <p className="text-lg font-semibold text-white">{fullName}</p>
+      <Button
+        onClick={confirm}
+        disabled={status === "loading"}
+        size="lg"
+        className="bg-gradient-to-r from-indigo-500 to-indigo-600 text-white shadow-lg shadow-indigo-500/30 hover:from-indigo-400 hover:to-indigo-500"
+      >
         {status === "loading" && <Loader2 className="animate-spin" />}
         Confirm check-in
       </Button>

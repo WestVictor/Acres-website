@@ -163,7 +163,7 @@ export function ExhibitorForm() {
 
       {submitError && <FieldError message={submitError} />}
 
-      <Button type="submit" disabled={isSubmitting} size="lg" className="mt-2">
+      <Button type="submit" disabled={isSubmitting} size="lg" className="mt-2 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white shadow-lg shadow-indigo-500/30 hover:from-indigo-400 hover:to-indigo-500">
         {isSubmitting && <Loader2 className="animate-spin" />}
         Submit Exhibitor Registration
       </Button>

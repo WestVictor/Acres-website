@@ -19,6 +19,9 @@ create table if not exists attendees (
 
 create index if not exists attendees_unique_code_idx on attendees (unique_code);
 create index if not exists attendees_created_at_idx on attendees (created_at desc);
+-- One entry ticket per email (app normalizes email to lowercase before writing,
+-- so this plain-equality index is enough — see app/api/register/attendee/route.ts).
+create unique index if not exists attendees_email_key on attendees (email);
 
 -- 2. Exhibitors ---------------------------------------------------------------
 create table if not exists exhibitors (

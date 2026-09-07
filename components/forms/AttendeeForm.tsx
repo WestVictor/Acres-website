@@ -11,6 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { FieldError, SuccessNotice } from "@/components/forms/FormShell";
 
+type SubmitResult = { emailSent: boolean; duplicate: boolean };
+
 export function AttendeeForm() {
   const {
     register,
@@ -18,7 +20,7 @@ export function AttendeeForm() {
     formState: { errors, isSubmitting },
   } = useForm<AttendeeInput>({ resolver: zodResolver(attendeeSchema) });
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<{ emailSent: boolean } | null>(null);
+  const [success, setSuccess] = useState<SubmitResult | null>(null);
 
   async function onSubmit(values: AttendeeInput) {
     setSubmitError(null);
@@ -32,27 +34,34 @@ export function AttendeeForm() {
       if (!res.ok || !json.ok) {
         throw new Error(json.error ?? "Registration failed");
       }
-      setSuccess({ emailSent: json.emailSent });
+      setSuccess({ emailSent: json.emailSent, duplicate: json.duplicate });
     } catch (e) {
       setSubmitError(e instanceof Error ? e.message : "Something went wrong");
     }
   }
 
   if (success) {
+    if (!success.emailSent) {
+      return (
+        <SuccessNotice heading="You're registered for ACRES 2026!">
+          Your registration was saved, but we couldn&apos;t send your ticket
+          email right now. Please contact the organizers to confirm your
+          entry code.
+        </SuccessNotice>
+      );
+    }
+    if (success.duplicate) {
+      return (
+        <SuccessNotice heading="You're already registered">
+          This email already has a registration on file, so we&apos;ve resent
+          your existing entry ticket (PDF, with your QR code) to your inbox.
+        </SuccessNotice>
+      );
+    }
     return (
       <SuccessNotice heading="You're registered for ACRES 2026!">
-        {success.emailSent ? (
-          <>
-            A confirmation email with your entry QR code and unique code is on
-            its way to your inbox. Bring it to the gate for entry.
-          </>
-        ) : (
-          <>
-            Your registration was saved, but the confirmation email couldn&apos;t
-            be sent right now. Please contact the organizers to confirm your
-            entry code.
-          </>
-        )}
+        Your entry ticket — a PDF with your QR code and entry code — is on its
+        way to your inbox. Bring it (digital or printed) to the gate.
       </SuccessNotice>
     );
   }
@@ -94,7 +103,12 @@ export function AttendeeForm() {
 
       {submitError && <FieldError message={submitError} />}
 
-      <Button type="submit" disabled={isSubmitting} size="lg" className="mt-2">
+      <Button
+        type="submit"
+        disabled={isSubmitting}
+        size="lg"
+        className="mt-2 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white shadow-lg shadow-indigo-500/30 hover:from-indigo-400 hover:to-indigo-500"
+      >
         {isSubmitting && <Loader2 className="animate-spin" />}
         Register
       </Button>

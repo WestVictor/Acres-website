@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Protects everything under /admin (except /admin/login) and /api/admin.
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isApiRoute = pathname.startsWith("/api/admin");
   const isAdminPage = pathname.startsWith("/admin") && !pathname.startsWith("/admin/login");

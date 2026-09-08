@@ -3,6 +3,10 @@ import { CheckInPanel } from "@/components/checkin/CheckInPanel";
 import { Card, CardContent } from "@/components/ui/card";
 import { XCircle } from "lucide-react";
 
+// TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const dynamic = "force-dynamic";
 
 export default async function CheckInPage({

@@ -18,7 +18,7 @@ const TABLES = {
     table: "vendors",
     columns: [
       "business_name", "items_sold", "other_items", "contact_person", "phone", "email",
-      "space_requirement", "food_safety_permit", "availability", "created_at",
+      "space_requirement", "food_safety_permit", "availability", "paid", "created_at",
     ],
   },
 } as const;

@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ExportLink } from "@/components/admin/ExportLink";
+import { VendorPaidToggle } from "@/components/admin/VendorPaidToggle";
 
 export const dynamic = "force-dynamic";
 
@@ -7,7 +8,7 @@ export default async function AdminVendorsPage() {
   const supabase = createAdminClient();
   const { data: vendors } = await supabase
     .from("vendors")
-    .select("business_name, items_sold, contact_person, phone, email, space_requirement, created_at")
+    .select("id, business_name, items_sold, contact_person, phone, email, space_requirement, paid, created_at")
     .order("created_at", { ascending: false });
 
   return (
@@ -32,18 +33,22 @@ export default async function AdminVendorsPage() {
               <th className="px-4 py-2 font-medium">Phone</th>
               <th className="px-4 py-2 font-medium">Email</th>
               <th className="px-4 py-2 font-medium">Space</th>
+              <th className="px-4 py-2 font-medium">Paid</th>
               <th className="px-4 py-2 font-medium">Registered</th>
             </tr>
           </thead>
           <tbody>
-            {(vendors ?? []).map((v, i) => (
-              <tr key={i} className="border-b last:border-0">
+            {(vendors ?? []).map((v) => (
+              <tr key={v.id} className="border-b last:border-0">
                 <td className="px-4 py-2">{v.business_name}</td>
                 <td className="px-4 py-2">{(v.items_sold ?? []).join(", ")}</td>
                 <td className="px-4 py-2">{v.contact_person}</td>
                 <td className="px-4 py-2">{v.phone}</td>
                 <td className="px-4 py-2">{v.email}</td>
                 <td className="px-4 py-2">{v.space_requirement || "—"}</td>
+                <td className="px-4 py-2">
+                  <VendorPaidToggle vendorId={v.id} initialPaid={v.paid} />
+                </td>
                 <td className="px-4 py-2 text-muted-foreground">
                   {new Date(v.created_at).toLocaleString()}
                 </td>
@@ -51,7 +56,7 @@ export default async function AdminVendorsPage() {
             ))}
             {(!vendors || vendors.length === 0) && (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">
+                <td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">
                   No vendors yet.
                 </td>
               </tr>

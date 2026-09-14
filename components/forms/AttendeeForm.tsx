@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { FieldError, SuccessNotice } from "@/components/forms/FormShell";
 
-type SubmitResult = { emailSent: boolean; duplicate: boolean };
+type SubmitResult = { emailSent?: boolean; duplicate: boolean };
 
 export function AttendeeForm() {
   const {
@@ -41,6 +41,14 @@ export function AttendeeForm() {
   }
 
   if (success) {
+    if (success.duplicate) {
+      return (
+        <SuccessNotice heading="You're already registered">
+          This email already has a registration on file. If you can&apos;t
+          find your ticket, please contact the organizers.
+        </SuccessNotice>
+      );
+    }
     if (!success.emailSent) {
       return (
         <SuccessNotice heading="You're registered for ACRES 2026!">
@@ -50,17 +58,9 @@ export function AttendeeForm() {
         </SuccessNotice>
       );
     }
-    if (success.duplicate) {
-      return (
-        <SuccessNotice heading="You're already registered">
-          This email already has a registration on file, so we&apos;ve resent
-          your existing entry ticket (PDF, with your QR code) to your inbox.
-        </SuccessNotice>
-      );
-    }
     return (
       <SuccessNotice heading="You're registered for ACRES 2026!">
-        Your entry ticket — a PDF with your QR code and entry code — is on its
+        Your entry ticket, a PDF with your QR code and entry code, is on its
         way to your inbox. Bring it (digital or printed) to the gate.
       </SuccessNotice>
     );

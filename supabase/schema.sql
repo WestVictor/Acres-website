@@ -59,6 +59,8 @@ create table if not exists vendors (
 );
 
 create index if not exists vendors_created_at_idx on vendors (created_at desc);
+-- Manually tracked by the admin (payment is by bank transfer, outside the app).
+alter table vendors add column if not exists paid boolean not null default false;
 
 -- Row Level Security ----------------------------------------------------------
 -- Enabled with no policies: nothing is reachable through the public anon key.

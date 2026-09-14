@@ -14,33 +14,6 @@ async function emailTicket({ to, fullName, uniqueCode }: { to: string; fullName:
   await sendAttendeeConfirmationEmail({ to, fullName, ticketPdf });
 }
 
-/** Same email already has a registration — resend their existing ticket instead of creating a second one. */
-async function resendExisting(email: string) {
-  const supabase = createAdminClient();
-  const { data: existing } = await supabase
-    .from("attendees")
-    .select("full_name, unique_code")
-    .eq("email", email)
-    .maybeSingle();
-
-  if (!existing) {
-    // Shouldn't happen (we only get here after a lookup hit or a unique-
-    // constraint violation), but fall back to a generic error rather than crash.
-    return NextResponse.json(
-      { ok: false, error: "Could not save your registration. Please try again." },
-      { status: 500 }
-    );
-  }
-
-  try {
-    await emailTicket({ to: email, fullName: existing.full_name, uniqueCode: existing.unique_code });
-  } catch (emailError) {
-    console.error("duplicate-attendee ticket resend failed", emailError);
-    return NextResponse.json({ ok: true, code: existing.unique_code, emailSent: false, duplicate: true });
-  }
-  return NextResponse.json({ ok: true, code: existing.unique_code, emailSent: true, duplicate: true });
-}
-
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const parsed = attendeeSchema.safeParse(body);
@@ -62,7 +35,9 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (existing) {
-    return resendExisting(data.email);
+    // Already registered — don't create a second row, and don't re-send the
+    // ticket either (their original email already has it).
+    return NextResponse.json({ ok: true, duplicate: true });
   }
 
   const uniqueCode = generateUniqueCode();
@@ -81,8 +56,8 @@ export async function POST(request: Request) {
   if (insertError) {
     if (insertError.code === UNIQUE_VIOLATION) {
       // Lost a race with a concurrent submission for the same email — that
-      // request's row won, so just resend its ticket instead of failing.
-      return resendExisting(data.email);
+      // request's row won, so treat this the same as a duplicate.
+      return NextResponse.json({ ok: true, duplicate: true });
     }
     console.error("attendee insert failed", insertError);
     return NextResponse.json(
